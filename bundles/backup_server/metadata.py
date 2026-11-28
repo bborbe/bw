@@ -15,7 +15,10 @@ def zfs_backup_volumes(metadata):
     }
     if backup_server.get('enabled', False) and metadata.get('zfs', {}).get('enabled', False):
         for name, data in backup_server.get('targets', {}).items():
-            result['zfs']['pools'][pool]['mounts']['/backup/{}'.format(name)] = {}
+            mount = {}
+            if data.get('quota'):
+                mount['quota'] = data['quota']
+            result['zfs']['pools'][pool]['mounts']['/backup/{}'.format(name)] = mount
     return result
 
 
