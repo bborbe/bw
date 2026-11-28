@@ -40,3 +40,11 @@ if node.metadata.get('zfs', {}).get('enabled', False):
                 'needs': ['action:zpool_create_{name}'.format(name=pool_name)],
                 'needed_by': ['svc_systemd:'],
             }
+            quota = data.get('quota')
+            if quota:
+                dataset = '{name}{mount}'.format(name=pool_name, mount=mount)
+                actions['zfs_quota_{mount}'.format(mount=mount)] = {
+                    'unless': 'test "$(zfs get -H -o value quota {ds})" = "{quota}"'.format(ds=dataset, quota=quota),
+                    'command': 'zfs set quota={quota} {ds}'.format(ds=dataset, quota=quota),
+                    'needs': ['action:zfs_mount_{mount}'.format(mount=mount)],
+                }
