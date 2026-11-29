@@ -72,6 +72,10 @@ if node.metadata.get('kvm-host', {}).get('enabled', False):
             'mode': '0755',
             'owner': 'root',
             'group': 'root',
+            # libvirt picks a new hook up on daemon start. Restarting libvirtd
+            # does not stop the domains and fires the `reconnect` action, so the
+            # already-running VMs get their pin without a VM restart.
+            'triggers': ['svc_systemd:libvirtd:restart'],
         }
 
     # nwfilter support for VM network restrictions

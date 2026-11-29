@@ -28,7 +28,10 @@ if node.metadata.get('k3s', {}).get('enabled', False):
             'mode': '0644',
             'owner': 'root',
             'group': 'root',
-            # Regenerate the mount/automount units from the new line.
+            # Regenerate the mount/automount units from the new line. The
+            # automount itself only takes over on the next boot (or an explicit
+            # `systemctl start <path>.automount`) — daemon-reload does not swap a
+            # live mount for an automount.
             'triggers': ['action:systemd-reload'],
         }
 
