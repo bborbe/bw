@@ -28,6 +28,8 @@ if node.metadata.get('k3s', {}).get('enabled', False):
             'mode': '0644',
             'owner': 'root',
             'group': 'root',
+            # Regenerate the mount/automount units from the new line.
+            'triggers': ['action:systemd-reload'],
         }
 
     svc_systemd['multipathd.service'] = {
