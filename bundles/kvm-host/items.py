@@ -62,6 +62,22 @@ if node.metadata.get('kvm-host', {}).get('enabled', False):
             'mode': '0644',
         }
 
+    # OOM protection for the VMs (see files/qemu-hook). Opt-in per node: it
+    # changes how the kernel picks its global-OOM victim host-wide, so a node
+    # has to ask for it rather than inherit it from `enabled`.
+    if node.metadata.get('kvm-host', {}).get('oom_protect', False):
+        files['/etc/libvirt/hooks/qemu'] = {
+            'source': 'qemu-hook',
+            'content_type': 'text',
+            'mode': '0755',
+            'owner': 'root',
+            'group': 'root',
+            # libvirt picks a new hook up on daemon start. Restarting libvirtd
+            # does not stop the domains and fires the `reconnect` action, so the
+            # already-running VMs get their pin without a VM restart.
+            'triggers': ['svc_systemd:libvirtd:restart'],
+        }
+
     # nwfilter support for VM network restrictions
     directories['/etc/bundlewrap/nwfilter'] = {
         'owner': 'root',

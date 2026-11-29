@@ -1,0 +1,43 @@
+#!/bin/sh
+# libvirt qemu hook: pin every QEMU process to oom_score_adj=-900 so the kernel
+# never selects a virtual machine as the victim of a global OOM.
+#
+# Why: the host is overcommitted — 56 GiB of guest RAM on a 62 GiB machine that
+# also runs a desktop session and ComfyUI. On 2026-11-28 a global OOM killed the
+# worker-0 QEMU process (anon-rss 26.4G, oom_score_adj=0) and took the whole k3s
+# cluster down with it. At -900 the kernel skips QEMU and reclaims from a normal
+# userspace process instead.
+#
+# libvirt runs this as root on every domain lifecycle event. It must always exit
+# 0 — a non-zero exit blocks the domain start.
+
+DOMAIN="$1"
+ACTION="$2"
+
+case "$ACTION" in
+    start|started|reconnect|restore)
+        ;;
+    *)
+        exit 0
+        ;;
+esac
+
+PID=""
+
+# libvirt writes the QEMU pid into the per-domain status XML once the process
+# exists. At "start" it may not be written yet; "started" catches that case.
+XML="/var/run/libvirt/qemu/${DOMAIN}.xml"
+if [ -r "$XML" ]; then
+    PID=$(sed -n 's:.*<pid>\([0-9][0-9]*\)</pid>.*:\1:p' "$XML" | head -n 1)
+fi
+
+# Fallback for the reconnect case, where the status XML may be missing.
+if [ -z "$PID" ]; then
+    PID=$(pgrep -f -- "-name guest=${DOMAIN}," 2>/dev/null | head -n 1)
+fi
+
+if [ -n "$PID" ] && [ -d "/proc/${PID}" ]; then
+    echo -900 > "/proc/${PID}/oom_score_adj" 2>/dev/null || true
+fi
+
+exit 0

@@ -39,6 +39,15 @@ nodes['hm.sun-k3s-worker-0'] = {
             'enabled': True,
             'agent': True,
             'network': '192.168.30.0/24',
+            # Local-path storage disk. nofail + automount so an unclean VM stop
+            # cannot leave the mount down until someone types `systemctl start`:
+            # on 2026-11-28 the boot fsck was TERM-killed and the mount unit was
+            # never attempted, so pods sat in FailedMount for 31 minutes.
+            'storage_mount': {
+                'uuid': '3fc2baea-d1b4-4ff5-b987-4189924fd934',
+                'path': '/var/lib/rancher/k3s/storage',
+                'options': 'defaults,nofail,x-systemd.automount',
+            },
             'config': {
                 'kubelet-arg': [
                     'image-gc-high-threshold=80',
