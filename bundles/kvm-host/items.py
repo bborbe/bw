@@ -62,6 +62,18 @@ if node.metadata.get('kvm-host', {}).get('enabled', False):
             'mode': '0644',
         }
 
+    # OOM protection for the VMs (see files/qemu-hook). Opt-in per node: it
+    # changes how the kernel picks its global-OOM victim host-wide, so a node
+    # has to ask for it rather than inherit it from `enabled`.
+    if node.metadata.get('kvm-host', {}).get('oom_protect', False):
+        files['/etc/libvirt/hooks/qemu'] = {
+            'source': 'qemu-hook',
+            'content_type': 'text',
+            'mode': '0755',
+            'owner': 'root',
+            'group': 'root',
+        }
+
     # nwfilter support for VM network restrictions
     directories['/etc/bundlewrap/nwfilter'] = {
         'owner': 'root',

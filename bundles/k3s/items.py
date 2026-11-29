@@ -14,6 +14,22 @@ if node.metadata.get('k3s', {}).get('enabled', False):
         'group': 'root',
     }
 
+    # Optional storage-disk mount, e.g.
+    # {'uuid': '...', 'path': '/var/lib/rancher/k3s/storage',
+    #  'options': 'defaults,nofail,x-systemd.automount'}
+    # Only nodes that pass it own their /etc/fstab; the other k3s nodes keep the
+    # image's file untouched.
+    storage_mount = node.metadata.get('k3s', {}).get('storage_mount')
+    if storage_mount:
+        files['/etc/fstab'] = {
+            'source': 'fstab',
+            'content_type': 'mako',
+            'context': {'mount': storage_mount},
+            'mode': '0644',
+            'owner': 'root',
+            'group': 'root',
+        }
+
     svc_systemd['multipathd.service'] = {
         'running': False,
         'enabled': False,

@@ -73,6 +73,18 @@ nodes['hm.sun'] = {
         },
         'kvm-host': {
             'enabled': True,
+            # 56 GiB of guest RAM on a 62 GiB host that also runs the desktop and
+            # ComfyUI: a global OOM picked the worker-0 qemu process as victim on
+            # 2026-11-28. Pin qemu to oom_score_adj=-900 so it never is again.
+            'oom_protect': True,
+        },
+        # Bound the desktop + ComfyUI session slice so a runaway allocation cannot
+        # spike to the 58.6G peak it reached on 2026-11-29. 44G sits above the
+        # 25-37G working set; it limits the runaway, it does not create headroom.
+        'systemd': {
+            'slice_memory_max': {
+                'user-11000.slice': '44G',
+            },
         },
         'backup_client': {
             'enabled': True,
