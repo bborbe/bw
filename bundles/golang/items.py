@@ -2,7 +2,7 @@ directories = {}
 actions = {}
 files = {}
 
-default_golang_version = '1.27.3'
+default_golang_version = '1.27.5'
 
 if node.metadata.get('golang', {}).get('enabled', False):
     directories['/opt/go'] = {
