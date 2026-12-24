@@ -106,6 +106,7 @@ nodes['hz.hetzner-1'] = {
                     'locations': {
                         '/': {
                             'try_files': '$uri $uri.html $uri/ =404',
+                            'gzip_types': 'text/css application/javascript',
                         },
                         '= /.well-known/matrix/server': {
                             'default_type': 'application/json',
