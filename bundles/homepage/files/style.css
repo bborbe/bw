@@ -41,4 +41,3 @@ li a {
 }
 li span { color: var(--muted); font-weight: 400; text-align: right; }
 footer { margin-top: 32px; font-size: .9rem; }
-.address { color: var(--fg); white-space: pre-line; }

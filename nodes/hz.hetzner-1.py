@@ -15,7 +15,6 @@ nodes['hz.hetzner-1'] = {
         },
         'homepage': {
             'enabled': True,
-            'impressum': teamvault.password('IMPRESSUM_ID', site='benjamin-borbe'),
         },
         'lockbox': {
             'enabled': False,
