@@ -1,5 +1,9 @@
 import bwtv as teamvault
 
+# No includeSubDomains: other services live on subdomains with certificates of
+# their own, and one expired certificate would lock browsers out of them.
+HSTS = '"max-age=31536000" always'
+
 nodes['hz.hetzner-1'] = {
     'hostname': 'hetzner-1.benjamin-borbe.de',
     'groups': {
@@ -98,16 +102,48 @@ nodes['hz.hetzner-1'] = {
                         'benjamin-borbe.de',
                     ],
                     'root': '/var/www/homepage',
+                    'settings': {
+                        'server_tokens': 'off',
+                        'charset': 'utf-8',
+                        'error_page': '404 /404.html',
+                        'gzip': 'on',
+                        'gzip_vary': 'on',
+                        'gzip_comp_level': '6',
+                        'gzip_types': 'text/css application/javascript image/svg+xml application/xml text/plain',
+                        'add_header Strict-Transport-Security': HSTS,
+                        'add_header X-Content-Type-Options': '"nosniff" always',
+                        'add_header Referrer-Policy': '"strict-origin-when-cross-origin" always',
+                        'add_header Cross-Origin-Opener-Policy': '"same-origin" always',
+                        'add_header Permissions-Policy': '"camera=(), microphone=(), geolocation=()" always',
+                        # The page loads nothing from other hosts and has no
+                        # inline scripts or styles, so everything else is off.
+                        'add_header Content-Security-Policy': '"' + '; '.join([
+                            "default-src 'none'",
+                            "script-src 'self'",
+                            "style-src 'self'",
+                            "font-src 'self'",
+                            "img-src 'self' data:",
+                            "base-uri 'none'",
+                            "form-action 'none'",
+                            "frame-ancestors 'none'",
+                        ]) + '" always',
+                        # Browsers keep files but ask before reuse (ETag, 304),
+                        # so a deploy is visible at once.
+                        'add_header Cache-Control': '"no-cache"',
+                    },
                     'ssl': {
                         'force': True,
+                        'http2': True,
                         'cert': '/etc/letsencrypt/live/homepage/fullchain.pem',
                         'key': '/etc/letsencrypt/live/homepage/privkey.pem',
                     },
                     'locations': {
                         '/': {
                             'try_files': '$uri $uri.html $uri/ =404',
-                            'gzip': 'on',
-                            'gzip_types': 'text/css application/javascript',
+                        },
+                        # .git and the BundleWrap state file; /.well-known stays public
+                        '~ /\\.(?!well-known/)': {
+                            'return': '404',
                         },
                         '= /.well-known/matrix/server': {
                             'default_type': 'application/json',
@@ -128,6 +164,10 @@ nodes['hz.hetzner-1'] = {
                     'server_names': [
                         'www.benjamin-borbe.de',
                     ],
+                    'settings': {
+                        'server_tokens': 'off',
+                        'add_header Strict-Transport-Security': HSTS,
+                    },
                     'ssl': {
                         'force': False,
                         'cert': '/etc/letsencrypt/live/homepage/fullchain.pem',
@@ -152,6 +192,10 @@ nodes['hz.hetzner-1'] = {
                         'rocketsource.de',
                         'www.rocketsource.de',
                     ],
+                    'settings': {
+                        'server_tokens': 'off',
+                        'add_header Strict-Transport-Security': HSTS,
+                    },
                     'ssl': {
                         'force': False,
                         'cert': '/etc/letsencrypt/live/homepage-redirects/fullchain.pem',

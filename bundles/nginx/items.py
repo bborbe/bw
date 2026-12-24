@@ -62,6 +62,8 @@ if node.metadata.get('nginx', {}).get('enabled', False):
                 'server_names': data.get('server_names', []),
                 'indexes': data.get('indexes', []),
                 'ssl': data.get('ssl', {}),
+                # server-level directives, HTTPS block only (server_tokens: both)
+                'server_settings': data.get('settings', {}),
             },
             'content_type': 'mako',
             'needs': ['pkg_apt:nginx'],
