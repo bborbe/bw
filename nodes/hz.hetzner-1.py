@@ -20,7 +20,7 @@ nodes['hz.hetzner-1'] = {
         'homepage': {
             'enabled': True,
             # commit of github.com/bborbe/homepage that is live
-            'rev': '0bbfe11b84c638647f98a9dd8b230aa5668e13ea',
+            'rev': '3521e5ebc380c5d2a3a1df945acff8aee0f620ae',
         },
         'lockbox': {
             'enabled': False,
@@ -137,7 +137,6 @@ nodes['hz.hetzner-1'] = {
                     },
                     'ssl': {
                         'force': True,
-                        'http2': True,
                         'cert': '/etc/letsencrypt/live/homepage/fullchain.pem',
                         'key': '/etc/letsencrypt/live/homepage/privkey.pem',
                     },
