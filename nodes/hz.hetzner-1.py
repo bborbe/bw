@@ -19,6 +19,8 @@ nodes['hz.hetzner-1'] = {
         },
         'homepage': {
             'enabled': True,
+            # commit of github.com/bborbe/homepage that is live
+            'rev': '0bbfe11b84c638647f98a9dd8b230aa5668e13ea',
         },
         'lockbox': {
             'enabled': False,
@@ -101,7 +103,7 @@ nodes['hz.hetzner-1'] = {
                     'server_names': [
                         'benjamin-borbe.de',
                     ],
-                    'root': '/var/www/homepage',
+                    'root': '/var/www/homepage/site',
                     'settings': {
                         'server_tokens': 'off',
                         'charset': 'utf-8',
