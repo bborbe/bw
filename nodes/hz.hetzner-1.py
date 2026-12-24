@@ -2,7 +2,7 @@ import bwtv as teamvault
 
 # No includeSubDomains: other services live on subdomains with certificates of
 # their own, and one expired certificate would lock browsers out of them.
-HSTS = '"max-age=31536000" always'
+HSTS = '"max-age=86400" always'  # one day while the setup is new, then a year
 
 nodes['hz.hetzner-1'] = {
     'hostname': 'hetzner-1.benjamin-borbe.de',
