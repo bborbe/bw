@@ -15,6 +15,7 @@ groups['meta-bundles'] = {
         'conduit-server',
         'cron',
         'dhcpclient',
+        'discord',
         'gcloud-sdk',
         'docker-engine',
         'docker-registry',

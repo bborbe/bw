@@ -59,6 +59,9 @@ nodes['hm.sun'] = {
         'google-chrome': {
             'enabled': True,
         },
+        'discord': {
+            'enabled': True,
+        },
         'enpass': {
             'enabled': True,
         },
