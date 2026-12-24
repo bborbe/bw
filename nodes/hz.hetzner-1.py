@@ -123,6 +123,8 @@ nodes['hz.hetzner-1'] = {
                             "style-src 'self'",
                             "font-src 'self'",
                             "img-src 'self' data:",
+                            # the Impressum fetches the homepage behind it
+                            "connect-src 'self'",
                             "base-uri 'none'",
                             "form-action 'none'",
                             "frame-ancestors 'none'",
