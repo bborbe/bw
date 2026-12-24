@@ -9,8 +9,13 @@ nodes['hz.hetzner-1'] = {
         'conduit-server': {
             'enabled': True,
             'server_name': 'matrix.benjamin-borbe.de',
-            'well_known_base_domain': 'benjamin-borbe.de',
-            'well_known_ip': '159.69.203.89',
+            # The Matrix delegation for benjamin-borbe.de is served by the
+            # 'homepage' vhost below: only one vhost can own that server_name.
+            'well_known_base_domain': None,
+        },
+        'homepage': {
+            'enabled': True,
+            'impressum': teamvault.password('IMPRESSUM_ID', site='benjamin-borbe'),
         },
         'lockbox': {
             'enabled': False,
@@ -88,6 +93,76 @@ nodes['hz.hetzner-1'] = {
         'nginx': {
             'enabled': True,
             'vhosts': {
+                'homepage': {
+                    'ip': '159.69.203.89',
+                    'server_names': [
+                        'benjamin-borbe.de',
+                    ],
+                    'root': '/var/www/homepage',
+                    'ssl': {
+                        'force': True,
+                        'cert': '/etc/letsencrypt/live/homepage/fullchain.pem',
+                        'key': '/etc/letsencrypt/live/homepage/privkey.pem',
+                    },
+                    'locations': {
+                        '/': {
+                            'try_files': '$uri $uri.html $uri/ =404',
+                        },
+                        '= /.well-known/matrix/server': {
+                            'default_type': 'application/json',
+                            'return': '200 \'{"m.server": "matrix.benjamin-borbe.de:443"}\'',
+                        },
+                        '= /.well-known/matrix/client': {
+                            'default_type': 'application/json',
+                            'add_header Access-Control-Allow-Origin': '*',
+                            'return': '200 \'{"m.homeserver": {"base_url": "https://matrix.benjamin-borbe.de"}}\'',
+                        },
+                    },
+                    'indexes': ['index.html'],
+                },
+                # force is off so HTTP goes straight to the homepage, not first to
+                # https:// on the redirect host itself.
+                'homepage-www': {
+                    'ip': '159.69.203.89',
+                    'server_names': [
+                        'www.benjamin-borbe.de',
+                    ],
+                    'ssl': {
+                        'force': False,
+                        'cert': '/etc/letsencrypt/live/homepage/fullchain.pem',
+                        'key': '/etc/letsencrypt/live/homepage/privkey.pem',
+                    },
+                    'locations': {
+                        '/': {
+                            'return': '301 https://benjamin-borbe.de$request_uri',
+                        },
+                    },
+                    'indexes': [],
+                },
+                # Own certificate: a problem with one of these domains must not stop
+                # the homepage certificate from renewing.
+                'homepage-redirects': {
+                    'ip': '159.69.203.89',
+                    'server_names': [
+                        'benjaminborbe.de',
+                        'www.benjaminborbe.de',
+                        'rocketnews.de',
+                        'www.rocketnews.de',
+                        'rocketsource.de',
+                        'www.rocketsource.de',
+                    ],
+                    'ssl': {
+                        'force': False,
+                        'cert': '/etc/letsencrypt/live/homepage-redirects/fullchain.pem',
+                        'key': '/etc/letsencrypt/live/homepage-redirects/privkey.pem',
+                    },
+                    'locations': {
+                        '/': {
+                            'return': '301 https://benjamin-borbe.de$request_uri',
+                        },
+                    },
+                    'indexes': [],
+                },
                 # Brought under bw management 2026-10-02: this vhost existed only
                 # as a hand-made /etc/nginx/sites-enabled/redirect.conf (created
                 # 2026-09-19), and the bundle's `purge: True` on sites-enabled
@@ -383,7 +458,9 @@ nodes['hz.hetzner-1'] = {
             #   kickstart.conf — torn down 2026-11-05 (unused; its docroot served
             #                    credential material publicly)
             #   lockbox.conf   — lockbox test install retired 2026-11-05
+            #   matrix-well-known-benjamin-borbe.de.conf — replaced by homepage.conf
             'delete_vhosts': [
+                'matrix-well-known-benjamin-borbe.de.conf',
                 'driftline.conf',
                 'kickstart.conf',
                 'lockbox.conf',

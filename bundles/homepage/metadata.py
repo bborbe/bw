@@ -1,0 +1,5 @@
+defaults = {
+    'homepage': {
+        'enabled': False,
+    },
+}
