@@ -32,6 +32,7 @@ groups['meta-bundles'] = {
         'grub',
         'helm',
         'udev',
+        'homepage',
         'hostname',
         'influxdb',
         'intellij',
