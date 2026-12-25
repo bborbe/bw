@@ -20,7 +20,7 @@ nodes['hz.hetzner-1'] = {
         'homepage': {
             'enabled': True,
             # commit of github.com/bborbe/homepage that is live
-            'rev': 'c35642c0313c025c1e2f4495d77a5b6ddd6a2f6d',
+            'rev': '3dd8e6a818de172a7c895d683174b3ad87e56754',
         },
         'lockbox': {
             'enabled': False,
