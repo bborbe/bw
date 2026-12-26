@@ -35,9 +35,13 @@ Configure email alerts (already set globally in `groups/meta/monit.py`):
         'password': 'secret',
         'recipient': 'admin@example.com',
         'sender': 'monit@hostname.example.com',
+        'hostname': 'hostname.example.com',  # optional HELO name, default localhost.localdomain
     },
 }
 ```
+
+A node outside the VPN cannot use the global relay. Give it a public mail server and set
+`hostname` to a name that matches its reverse DNS, otherwise the alerts are filed as spam.
 
 ### Custom Checks
 

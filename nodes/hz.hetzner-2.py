@@ -18,6 +18,18 @@ nodes['hz.hetzner-2'] = {
         'docker': {
             'enabled': True,
         },
+        # Not in the VPN, so the default relay 172.16.90.1 is unreachable. The
+        # recipient's domain is hosted on this mail server, which accepts the mail
+        # without a login. The sender uses the host's own domain because the SPF
+        # record of benjamin-borbe.de only allows the mail server itself. The spam
+        # filter needs a real HELO name that matches the reverse DNS of the host.
+        'monit': {
+            'mailserver': {
+                'server': 'mail.benjamin-borbe.de',
+                'sender': 'monit@hetzner-2.benjamin-borbe.de',
+                'hostname': 'hetzner-2.benjamin-borbe.de',
+            },
+        },
         'valheim': {
             'enabled': True,
             'world_name': 'Igheim',
