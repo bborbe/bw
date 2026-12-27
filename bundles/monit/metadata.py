@@ -25,6 +25,7 @@ def monit_mailserver(metadata):
                             'port': metadata.get('monit', {}).get('mailserver', {}).get('port', ''),
                             'username': metadata.get('monit', {}).get('mailserver', {}).get('username', ''),
                             'password': metadata.get('monit', {}).get('mailserver', {}).get('password', ''),
+                            'hostname': metadata.get('monit', {}).get('mailserver', {}).get('hostname', 'localhost.localdomain'),
                         },
                     },
                 },
