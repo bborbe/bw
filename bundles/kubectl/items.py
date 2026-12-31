@@ -18,7 +18,8 @@ if node.metadata.get('kubectl', {}).get('enabled', False):
     version = node.metadata.get('kubectl', {}).get('version', 'v1.35')
     actions['install_kubernetes_gpg_key'] = {
         'command': 'curl -fsSL https://pkgs.k8s.io/core:/stable:/{version}/deb/Release.key | gpg --batch --yes --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg && chmod 644 /etc/apt/keyrings/kubernetes-apt-keyring.gpg'.format(version=version),
-        'unless': 'test -f /etc/apt/keyrings/kubernetes-apt-keyring.gpg',
+        # skip only while the key is present and neither expired (e) nor revoked (r)
+        'unless': "gpg --show-keys --with-colons /etc/apt/keyrings/kubernetes-apt-keyring.gpg 2>/dev/null | grep -q '^pub:[^er]'",
         'needs': [
             'directory:/etc/apt/keyrings',
         ],
