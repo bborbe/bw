@@ -64,7 +64,7 @@ nodes['hz.hetzner-1'] = {
         },
         'poste': {
             'enabled': True,
-            'version': '2.5.27-2.0.1',
+            'version': '2.5.31-2.0.1',
             'admin_port': 8001,
             # Measured working set ~1.44 GiB (redis dataset + Haraka + rspamd); the
             # bundle default of 1000m OOM-killed redis and stalled SMTP.
