@@ -139,7 +139,7 @@ nodes['hm.hell'] = {
                 'rasp3.hm.benjamin-borbe.de': {},
                 'sun-k3s-master-0.hm.benjamin-borbe.de': {'quota': '50G'},
                 'sun-k3s-worker-0.hm.benjamin-borbe.de': {'quota': '250G'},
-                'sun.hm.benjamin-borbe.de': {'quota': '400G'},
+                'sun.hm.benjamin-borbe.de': {'quota': '700G'},
             }
         },
         'zfs': {
